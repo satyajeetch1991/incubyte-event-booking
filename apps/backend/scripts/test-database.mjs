@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { mkdtemp } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 
 const require = createRequire(import.meta.url);
@@ -22,6 +22,7 @@ try {
       postgresFlags: ["-h", "127.0.0.1"],
       initdbFlags: ["--encoding=UTF8", "--locale=C"],
       persistent: false,
+      onLog() {},
     });
     await cluster.initialise();
     await cluster.start();
@@ -37,6 +38,24 @@ try {
     env: { ...process.env, DATABASE_URL: url, TEST_DATABASE_URL: url },
     stdio: "inherit",
   };
+  const prismaCli = join(
+    dirname(require.resolve("prisma/package.json")),
+    require("prisma/package.json").bin.prisma,
+  );
+  execFileSync(process.execPath, [prismaCli, "migrate", "deploy"], options);
+  execFileSync(
+    process.execPath,
+    [
+      prismaCli,
+      "migrate",
+      "diff",
+      "--from-config-datasource",
+      "--to-schema",
+      "prisma/schema.prisma",
+      "--exit-code",
+    ],
+    options,
+  );
   execFileSync(
     process.execPath,
     [require.resolve("jest/bin/jest"), "--runInBand", "tests/schema.test.cjs"],

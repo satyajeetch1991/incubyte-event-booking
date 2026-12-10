@@ -122,9 +122,19 @@ test.each(["CONFIRMED", "CANCELLED"])(
       status,
       booking.id,
     ]);
+    await db.query("SAVEPOINT before_delete");
     await expect(
       db.query("DELETE FROM events WHERE id=$1", [show.id]),
-    ).rejects.toMatchObject({ code: "23503" });
+    ).rejects.toMatchObject({
+      code: expect.stringMatching(/^(23001|23503)$/),
+      constraint: "bookings_event_id_fkey",
+    });
+    await db.query("ROLLBACK TO SAVEPOINT before_delete");
+    const history = await db.query(
+      "SELECT event_id, status FROM bookings WHERE id=$1",
+      [booking.id],
+    );
+    expect(history.rows).toEqual([{ event_id: show.id, status }]);
   },
 );
 test("users with bookings cannot be deleted", async () => {
@@ -133,5 +143,8 @@ test("users with bookings cannot be deleted", async () => {
   await book(owner.id, show.id);
   await expect(
     db.query("DELETE FROM users WHERE id=$1", [owner.id]),
-  ).rejects.toMatchObject({ code: "23503" });
+  ).rejects.toMatchObject({
+    code: expect.stringMatching(/^(23001|23503)$/),
+    constraint: "bookings_user_id_fkey",
+  });
 });
