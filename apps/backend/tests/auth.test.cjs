@@ -8,6 +8,79 @@ const { PrismaPg } = require("@prisma/adapter-pg");
 
 const domain = randomUUID() + ".example.test";
 const password = "a long test passphrase";
+const {spawnSync,spawn}=require("node:child_process");
+const {join}=require("node:path");
+const {once}=require("node:events");
+const adminCli=body=>spawnSync(process.execPath,[join(__dirname,"../dist/provision-admin.js")],{env:process.env,input:JSON.stringify(body),encoding:"utf8",timeout:10000});
+
+test("operator provisioning creates a usable admin and reruns preserve its password",async()=>{
+  const data=registration("operator");
+  expect(adminCli(data).status).toBe(0);
+  expect(adminCli({...data,password:"a replacement passphrase"}).status).toBe(0);
+  const res=await request(app).post("/api/auth/login").send({email:data.email,password}).expect(200);
+  expect(res.body.data.user.role).toBe("ADMIN");
+},20000);
+test("provisioning refuses to promote an existing public account or leak input",async()=>{
+  const data=registration("ordinary");
+  await register(data).expect(201);
+  const run=adminCli(data);
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain("already belongs to a user");
+  expect(run.stderr+run.stdout).not.toContain(password);
+  expect((await db.user.findUniqueOrThrow({where:{email:data.email}})).role).toBe("USER");
+});
+test("invalid admin input leaves the database unchanged",async()=>{
+  const data=registration("invalid-admin");
+  const run=adminCli({...data,password:"short"});
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain("Invalid administrator input");
+  expect(await db.user.count({where:{email:data.email}})).toBe(0);
+});
+test("auth responses use security headers, an exact browser origin, and no-store",async()=>{
+  const ok=await request(app).post("/api/auth/login").set("Origin",config.corsOrigin).send({}).expect(400);
+  expect(ok.headers["access-control-allow-origin"]).toBe(config.corsOrigin);
+  expect(ok.headers["x-content-type-options"]).toBe("nosniff");
+  expect(ok.headers["cache-control"]).toBe("no-store");
+  const denied=await request(app).options("/api/auth/login").set("Origin","https://unapproved.example");
+  expect(denied.headers["access-control-allow-origin"]).toBeUndefined();
+});
+test("malformed JSON and oversized requests get safe JSON errors",async()=>{
+  const bad=await request(app).post("/api/auth/login").type("json").send("{").expect(400);
+  expect(bad.body.error.code).toBe("INVALID_JSON");
+  const large=await request(app).post("/api/auth/login").send({password:"x".repeat(17000)}).expect(413);
+  expect(large.body.error.code).toBe("PAYLOAD_TOO_LARGE");
+});
+test("auth requests are rate limited per client",async()=>{
+  const {createApp}=await import("../dist/app.js");
+  const isolated=createApp(db,config);
+  for(let i=0;i<30;i++) await request(isolated).post("/api/auth/login").send({}).expect(400);
+  const limited=await request(isolated).post("/api/auth/login").send({}).expect(429);
+  expect(limited.body.error.code).toBe("RATE_LIMITED");
+});
+test("startup rejects short signing secrets before serving traffic",()=>{
+  const run=spawnSync(process.execPath,[join(__dirname,"../dist/server.js")],{env:{...process.env,JWT_SECRET:"short",CORS_ORIGIN:config.corsOrigin},encoding:"utf8",timeout:5000});
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain("Invalid server configuration");
+  expect(run.stderr).not.toContain("short");
+});
+test("the built server accepts authenticated login over HTTP",async()=>{
+  const data=registration("server");
+  await register(data).expect(201);
+  const child=spawn(process.execPath,[join(__dirname,"../dist/server.js")],{env:{...process.env,PORT:"0",CORS_ORIGIN:config.corsOrigin},stdio:["ignore","pipe","pipe"]});
+  const closed=once(child,"close");
+  let timer;
+  try {
+    const port=await Promise.race([
+      new Promise((resolve,reject)=>{
+        timer=setTimeout(()=>reject(new Error("Server startup timed out")),8000);
+        child.stdout.on("data",chunk=>{const match=/Listening on port (\d+)/.exec(String(chunk));if(match)resolve(Number(match[1]));});
+      }),
+      closed.then(()=>{throw new Error("Server exited before readiness");})
+    ]);
+    const res=await request("http://127.0.0.1:"+port).post("/api/auth/login").send({email:data.email,password}).expect(200);
+    expect(res.body.data.user.email).toBe(data.email);
+  } finally {clearTimeout(timer);child.kill();await closed;}
+},15000);
 test("login normalizes email and issues the registration response shape", async () => {
   const data = registration("login");
   const registered = await register(data).expect(201);
