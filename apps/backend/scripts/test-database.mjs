@@ -35,7 +35,7 @@ try {
     );
   }
   const options = {
-    env: { ...process.env, DATABASE_URL: url, TEST_DATABASE_URL: url },
+    env: { ...process.env, DATABASE_URL: url, TEST_DATABASE_URL: url, JWT_SECRET: randomBytes(32).toString("hex") },
     stdio: "inherit",
   };
   const prismaCli = join(
@@ -58,7 +58,7 @@ try {
   );
   execFileSync(
     process.execPath,
-    [require.resolve("jest/bin/jest"), "--runInBand", "tests/schema.test.cjs"],
+    ["--experimental-vm-modules", require.resolve("jest/bin/jest"), "--runInBand"],
     options,
   );
 } finally {
