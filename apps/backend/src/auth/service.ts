@@ -3,7 +3,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import type { z } from "zod";
 import { ApiError } from "../errors.js";
-import type { registration } from "./validation.js";
+import type { credentials, registration } from "./validation.js";
 
 export const tokenIssuer = "event-booking-api";
 export const tokenAudience = "event-booking-spa";
@@ -26,7 +26,17 @@ export function session(
     audience: tokenAudience,
     expiresIn,
   });
-  return { user, accessToken, tokenType: "Bearer", expiresIn };
+  const {id,name,email,role} = user;
+  return { user:{id,name,email,role}, accessToken, tokenType: "Bearer", expiresIn };
+}
+
+// Unknown users perform the same bcrypt comparison as existing users.
+const missingUserHash = bcrypt.hash("unused credential placeholder",12);
+export async function loginUser(db:PrismaClient,input:z.infer<typeof credentials>) {
+  const user = await db.user.findUnique({where:{email:input.email}, select:{...safeUser,passwordHash:true}});
+  const matches = await bcrypt.compare(input.password, user?.passwordHash ?? await missingUserHash);
+  if(!user || !matches) throw new ApiError(401,"INVALID_CREDENTIALS","Invalid email or password.");
+  return user;
 }
 
 export async function registerUser(
