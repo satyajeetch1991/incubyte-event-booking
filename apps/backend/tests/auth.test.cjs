@@ -8,6 +8,56 @@ const { PrismaPg } = require("@prisma/adapter-pg");
 
 const domain = randomUUID() + ".example.test";
 const password = "a long test passphrase";
+test("login normalizes email and issues the registration response shape", async () => {
+  const data = registration("login");
+  const registered = await register(data).expect(201);
+  const res = await request(app).post("/api/auth/login").send({email:" "+data.email.toUpperCase()+" ",password}).expect(200);
+  expect(res.body.data).toEqual({user:registered.body.data.user,tokenType:"Bearer",expiresIn:900,accessToken:expect.any(String)});
+  expect(jwt.verify(res.body.data.accessToken,config.jwtSecret).sub).toBe(registered.body.data.user.id);
+});
+test("unknown user and incorrect password have the same public failure",async()=>{
+  const data=registration("bad-login");
+  await register(data).expect(201);
+  for(const email of [data.email,"absent@"+domain]){
+    const res=await request(app).post("/api/auth/login").send({email,password:"wrong"}).expect(401);
+    expect(res.body).toEqual({error:{code:"INVALID_CREDENTIALS",message:"Invalid email or password."}});
+  }
+});
+test("login rejects malformed email and oversized bcrypt input",async()=>{
+  for(const body of [{email:"bad",password},{email:"a@"+domain,password:"a".repeat(73)}]){
+    await request(app).post("/api/auth/login").send(body).expect(400);
+  }
+});
+test.each(["/api/events","/api/events/search","/api/bookings/me"])("protected route %s requires an authenticated user",async path=>{
+  const res=await request(app).get(path).expect(401);
+  expect(res.body.error.code).toBe("UNAUTHENTICATED");
+});
+test("protected routes reject malformed, expired, wrongly scoped, and incorrectly signed tokens", async()=>{
+  const id=randomUUID();
+  const valid={algorithm:"HS256",issuer:"event-booking-api",audience:"event-booking-spa",subject:id,expiresIn:900};
+  const sign=(options,secret=config.jwtSecret)=>jwt.sign({},secret,{...valid,...options});
+  for(const token of ["malformed",sign({expiresIn:-1}),sign({audience:"different"}),sign({issuer:"different"}),sign({},"another test signing key"),sign({algorithm:"HS384"})]){
+    await request(app).get("/api/bookings/me").set("Authorization","Bearer "+token).expect(401);
+  }
+});
+test("admin authorization uses the current database role and rejects a deleted user",async()=>{
+  const express=require("express");
+  const {authenticate,requireAdmin}=await import("../dist/auth/authorization.js");
+  const {handleError}=await import("../dist/errors.js");
+  const probe=express();
+  probe.post("/admin",authenticate(db,config.jwtSecret),requireAdmin,(_req,res)=>res.sendStatus(204));
+  probe.use(handleError);
+  const response=await register(registration("role")).expect(201);
+  const {accessToken,user}=response.body.data;
+  const action=()=>request(probe).post("/admin").set("Authorization","Bearer "+accessToken);
+  await action().expect(403);
+  await db.user.update({where:{id:user.id},data:{role:"ADMIN"}});
+  await action().expect(204);
+  await db.user.update({where:{id:user.id},data:{role:"USER"}});
+  await action().expect(403);
+  await db.user.delete({where:{id:user.id}});
+  await action().expect(401);
+});
 const registration = (prefix) => ({
   name: "Ticket Buyer",
   email: prefix + "@" + domain,
