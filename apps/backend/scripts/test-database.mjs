@@ -1,0 +1,47 @@
+import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { mkdtemp } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import EmbeddedPostgres from "embedded-postgres";
+
+const require = createRequire(import.meta.url);
+let url = process.env.TEST_DATABASE_URL;
+let cluster;
+try {
+  if (!url) {
+    const port = Number(process.env.TEST_POSTGRES_PORT ?? 55432);
+    const password = randomBytes(24).toString("hex");
+    cluster = new EmbeddedPostgres({
+      databaseDir: await mkdtemp(join(tmpdir(), "booking-pg-")),
+      port,
+      password,
+      user: "postgres",
+      authMethod: "scram-sha-256",
+      postgresFlags: ["-h", "127.0.0.1"],
+      initdbFlags: ["--encoding=UTF8", "--locale=C"],
+      persistent: false,
+    });
+    await cluster.initialise();
+    await cluster.start();
+    await cluster.createDatabase("event_booking_test");
+    url = `postgresql://postgres:${password}@127.0.0.1:${port}/event_booking_test`;
+  }
+  if (!new URL(url).pathname.endsWith("_test")) {
+    throw new Error(
+      "TEST_DATABASE_URL must identify a dedicated database ending in _test.",
+    );
+  }
+  const options = {
+    env: { ...process.env, DATABASE_URL: url, TEST_DATABASE_URL: url },
+    stdio: "inherit",
+  };
+  execFileSync(
+    process.execPath,
+    [require.resolve("jest/bin/jest"), "--runInBand", "tests/schema.test.cjs"],
+    options,
+  );
+} finally {
+  if (cluster) await cluster.stop();
+}
