@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "start": "node dist/server.js",
+    "admin:provision": "node dist/provision-admin.js",
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate deploy",
     "test:db": "node scripts/test-database.mjs",

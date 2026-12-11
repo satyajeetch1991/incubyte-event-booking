@@ -16,4 +16,4 @@ export const registration = z.strictObject({
     "Use at least 12 characters.",
   ),
 });
-export const credentials = z.strictObject({email,password});
+export const credentials = z.strictObject({ email, password });

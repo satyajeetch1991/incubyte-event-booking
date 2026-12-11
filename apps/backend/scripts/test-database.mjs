@@ -69,6 +69,7 @@ try {
       "--experimental-vm-modules",
       require.resolve("jest/bin/jest"),
       "--runInBand",
+      ...process.argv.slice(2),
     ],
     options,
   );
