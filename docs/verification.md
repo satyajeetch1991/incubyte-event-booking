@@ -32,6 +32,15 @@ Backend paths below are relative to `apps/backend`. UI paths are relative to `ap
 | Real booking, history, confirmation, cancellation, historical totals and mobile layout                                 | UI src/Events.tsx, src/Bookings.tsx, src/style.css                                                 | UI tests/app.test.tsx, e2e/booking.spec.ts and screenshots                                          |
 | Admin create, edit, add seats and delete with validation and error feedback                                            | UI src/Admin.tsx                                                                                   | UI tests/app.test.tsx, e2e/booking.spec.ts, backend events suite                                    |
 | Schema migration, constraints, indexes, environment settings, local and production builds                              | prisma/, scripts/test-database.mjs, root npm workspaces and .env.example                           | Migration deploy and drift check, SQL tests, npm run check                                          |
-| CI and managed hosting                                                                                                 | .github/workflows/check.yml, render.yaml, vercel.json                                              | CI run and production smoke test require remote execution                                           |
+| CI and managed hosting                                                                                                 | .github/workflows/check.yml, render.yaml, vercel.json                                              | GitHub Actions passed on ab65973. Production smoke test awaits hosting.                             |
 | Setup, API contracts, test report, screenshots and AI usage                                                            | README.md, this report, screenshots/, prompts/                                                     | Original dialogue export requires a final check after the session closes                            |
 | Fresh repository and genuine TDD history                                                                               | Git history and assessment dialogue                                                                | Existing commit 7569a8b lacks the AI trailer for AI-assisted work. README discloses its provenance. |
+
+## Submission checklist
+
+- [x] Local database, API, component and browser suites passed.
+- [x] Linux builds and required CI checks passed on the application revision. [GitHub Actions run](https://github.com/satyajeetch1991/incubyte-event-booking/actions/runs/48932581703)
+- [x] Screenshots, API documentation, traceability matrix and measured coverage recorded.
+- [x] Historical attribution exception disclosed in README.
+- [ ] Owner deploys the verified application branch to Render and Vercel and supplies both HTTPS origins for live verification.
+- [ ] After the last assessment conversation, reconcile the original user-facing exports against every session and regenerate the final submission bundle.
