@@ -1,6 +1,6 @@
 # Deploy Boxseat with Render and Vercel
 
-The existing frontend is [Boxseat on Vercel](https://incubyte-event-bookinglive.vercel.app/login). Its last observed login request targeted localhost. Complete steps 1–4 to connect it to the hosted backend.
+The existing frontend is [Boxseat on Vercel](https://incubyte-event-bookinglive.vercel.app/login). Production registration reached https://boxseat-api.onrender.com/api/auth/register. These steps document future setup. The owner reports successful admin provisioning via a temporary Render start command after external database access failed, followed by restoring the normal command and removing temporary settings.
 
 1. **Open Render and connect GitHub.** In the Render Dashboard choose **New → Blueprint**, authorize access to `satyajeetch1991/incubyte-event-booking`, and select that repository. If you already created the Boxseat Blueprint, open it and sync the existing resources.
 2. **Select the application branch.** Choose `phase-3-authentication` and the Blueprint path `render.yaml` at the repository root. Review the proposed `boxseat-api` web service and `boxseat-db` PostgreSQL database. Both specify the free plan. Review the free database expiration date before using it for the assessment. Apply the Blueprint. It links the internal database URL, generates the JWT secret, and sets the exact Vercel origin for CORS. [Render Blueprint reference](https://render.com/docs/blueprint-spec) · [Free service limits](https://render.com/docs/free)
@@ -24,4 +24,4 @@ The existing frontend is [Boxseat on Vercel](https://incubyte-event-bookinglive.
    }
    ```
 
-6. **Verify the booking flow.** Sign in as the admin and create a future assessment event with at least two seats. Provide its event code and the public Render origin so the live registration, search, booking, cancellation and inventory checks can run. Keep all credentials in the provider settings or your credential manager.
+6. **Verify the booking flow.** Sign in as the admin and create a future assessment event with at least two seats. Compare inventory before booking and after cancellation. See the [production results](verification.md#production-verification).
