@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: boxseat-api
+    runtime: node
+    plan: free
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci --include=dev && npm run build -w @booking/backend
+    startCommand: npm run db:migrate -w @booking/backend && npm start -w @booking/backend
+    envVars:
+      - key: NODE_VERSION
+        value: 22.13.1
+      - key: DATABASE_URL
+        fromDatabase:
+          name: boxseat-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+databases:
+  - name: boxseat-db
+    plan: free
+    ipAllowList: []

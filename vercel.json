@@ -1,0 +1,9 @@
+{
+  "framework": null,
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run build -w @booking/frontend",
+  "outputDirectory": "apps/frontend/dist",
+  "rewrites": [
+    { "source": "/((?!assets/|concert.webp).*)", "destination": "/index.html" }
+  ]
+}
