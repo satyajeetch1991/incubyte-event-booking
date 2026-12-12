@@ -1,7 +1,16 @@
 import tseslint from "typescript-eslint";
 
 export default [
-  { ignores: ["**/dist/**", "**/coverage/**", "prompts/**"] },
+  {
+    ignores: [
+      ".local/**",
+      "**/test-results/**",
+      "**/dist/**",
+      "**/coverage/**",
+      "prompts/**",
+      ".github/modernize/.runtime/**",
+    ],
+  },
   ...tseslint.configs.recommended,
   {
     files: ["**/*.cjs"],

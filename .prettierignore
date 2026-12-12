@@ -1,5 +1,8 @@
 node_modules
+.local
+test-results
 dist
 coverage
 package-lock.json
 prompts/
+.github/modernize/.runtime/

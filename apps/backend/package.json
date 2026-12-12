@@ -3,16 +3,39 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev:local": "npm run build && node scripts/dev-local.mjs",
+    "start": "node dist/server.js",
+    "admin:provision": "node dist/provision-admin.js",
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate deploy",
     "test:db": "node scripts/test-database.mjs",
+    "test:e2e": "node scripts/test-database.mjs --browser",
+    "pretest:db": "npm run build",
+    "prebuild": "prisma generate",
+    "pretypecheck": "prisma generate",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
+    "@types/bcrypt": "6.0.0",
+    "@types/cors": "2.8.19",
+    "@types/express": "5.0.6",
+    "@types/jsonwebtoken": "9.0.10",
     "embedded-postgres": "19.0.0-beta.20",
     "jest": "30.5.2",
     "pg": "8.23.1",
-    "prisma": "7.10.1"
+    "prisma": "7.10.1",
+    "supertest": "7.3.2"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "bcrypt": "6.0.0",
+    "cors": "2.8.6",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.6",
+    "helmet": "8.3.1",
+    "jsonwebtoken": "9.0.3",
+    "zod": "4.6.7"
   }
 }
