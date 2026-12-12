@@ -35,3 +35,23 @@ jobs:
         with:
           name: test-coverage
           path: apps/*/coverage/
+
+  deploy-frontend:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.VERCEL_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: npx --yes vercel@69.1.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - run: npx --yes vercel@69.1.0 build --prod --token="$VERCEL_TOKEN"
+      - run: npx --yes vercel@69.1.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"

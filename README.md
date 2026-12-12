@@ -137,6 +137,10 @@ For Render, link the verified revision to the repository-root Blueprint. It prov
 
 For Vercel, import the repository root, select Node 22.x, and set `VITE_API_BASE_URL` to the HTTPS Render API URL including `/api`. The root Vercel configuration builds the frontend workspace and routes client navigation to the SPA. Use the production origin when configuring Render. Provision the admin with the documented operator command in an environment authorized to connect to the database. Verify registration, admin creation of a future event, search, booking, cancellation, seat restoration, and deep links on the two live origins before sharing deployment links. A live deployment has yet to be verified. [Vercel configuration reference](https://vercel.com/docs/project-configuration/vercel-json)
 
+### Automated frontend deployment
+
+Enable automated Vercel delivery after linking the project. Set repository variables `VERCEL_DEPLOY_ENABLED=true`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`, and store `VERCEL_TOKEN` as a GitHub production environment secret. A push to main deploys the exact checkout after the check job passes. Git-triggered Vercel deployments are disabled in the project configuration.
+
 ## Known limits and future work
 
 Reloading clears the in-memory access token. A second independent booking request can reserve tickets again if enough seats remain. A future checkout supporting automatic network retries should introduce client-generated idempotency keys. Authentication throttling is per process. A multi-instance deployment would need a shared rate-limit store.

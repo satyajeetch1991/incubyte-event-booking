@@ -1,5 +1,6 @@
 {
   "framework": null,
+  "git": { "deploymentEnabled": false },
   "installCommand": "npm ci --include=dev",
   "buildCommand": "npm run build -w @booking/frontend",
   "outputDirectory": "apps/frontend/dist",
