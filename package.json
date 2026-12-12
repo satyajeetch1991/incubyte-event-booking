@@ -13,6 +13,7 @@
     "node": ">=22.13.1 <23"
   },
   "scripts": {
+    "dev:local": "npm run dev:local -w @booking/backend",
     "typecheck": "npm run typecheck --workspaces",
     "build": "npm run build --workspaces",
     "lint": "eslint . --max-warnings=0",

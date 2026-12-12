@@ -63,16 +63,25 @@ try {
     ],
     options,
   );
-  execFileSync(
-    process.execPath,
-    [
-      "--experimental-vm-modules",
-      require.resolve("jest/bin/jest"),
-      "--runInBand",
-      ...process.argv.slice(2),
-    ],
-    options,
-  );
+  if (process.argv[2] === "--browser") {
+    const frontend = join(process.cwd(), "../frontend");
+    const browserRequire = createRequire(join(frontend, "package.json"));
+    execFileSync(
+      process.execPath,
+      [browserRequire.resolve("@playwright/test/cli"), "test"],
+      { ...options, cwd: frontend },
+    );
+  } else
+    execFileSync(
+      process.execPath,
+      [
+        "--experimental-vm-modules",
+        require.resolve("jest/bin/jest"),
+        "--runInBand",
+        ...process.argv.slice(2),
+      ],
+      options,
+    );
 } finally {
   if (cluster) await cluster.stop();
   // Windows can hold file handles briefly after the server exits.

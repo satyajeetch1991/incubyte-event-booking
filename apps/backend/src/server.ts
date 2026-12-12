@@ -23,7 +23,7 @@ async function start() {
       jwtSecret: JWT_SECRET,
       corsOrigin: CORS_ORIGIN,
     });
-    const server = app.listen(PORT, () => {
+    const server = app.listen(PORT, process.env.BIND_HOST ?? "0.0.0.0", () => {
       const address = server.address();
       if (address && typeof address === "object")
         console.info("Listening on port " + address.port);
