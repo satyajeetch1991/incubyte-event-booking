@@ -16,7 +16,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGIN
-        sync: false
+        value: https://incubyte-event-bookinglive.vercel.app
 databases:
   - name: boxseat-db
     plan: free

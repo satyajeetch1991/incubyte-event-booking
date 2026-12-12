@@ -131,6 +131,8 @@ The [verification report](docs/verification.md) maps requirements to source and 
 
 ## Delivery
 
+Follow the [step-by-step Render and Vercel deployment guide](docs/render-deployment.md) to connect the live frontend to the managed API and database.
+
 GitHub Actions runs installation, type checks, lint, formatting, builds, Vitest, Jest with PostgreSQL 18, and the Chromium journey on pushes and pull requests. Coverage reports are attached to successful runs.
 
 For Render, link the verified revision to the repository-root Blueprint. It provisions the API and PostgreSQL, links the internal database URI, and generates a signing secret. Set the exact HTTPS frontend origin in `CORS_ORIGIN`. API startup applies pending migrations before listening. Automatic updates use passing checks. [Render Blueprint reference](https://render.com/docs/blueprint-spec)
