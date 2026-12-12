@@ -111,17 +111,66 @@ The lockfile pins the local test server launcher, whose npm release carries a be
 - `.env.example` lists proposed local configuration with placeholders. Supply backend secrets only to the API environment.
 - `prompts/` holds the assessment conversation archive and its collection status.
 
+## Development Methodology
+
+I broke the brief into acceptance criteria for identity, event discovery, inventory and booking history. I prioritized cases where an incorrect decision would change data, including two customers requesting the last seat and a cancellation waiting past the start time. I reviewed automated results, configured Vercel and Render, inspected deployment logs and tested administrator access and event creation.
+
+## Test-Driven Development
+
+I asked Codex to write tests before implementing each behavior. The schema, registration and login specifications have separate commits. Later test runs show the event API failing before its handlers existed and the reservation suite passing after transactional booking was added. Some tests and implementations share commits. The [TDD evidence](docs/tdd-evidence.md) explains what the records establish.
+
+The latest isolated verification passed 90 backend tests, 10 frontend tests and one browser journey (101/101). Backend branch coverage was 93.33%. The browser journey checked that booking two tickets reduced seven available seats to five and cancellation restored seven.
+
+## Development History
+
+The work progressed from PostgreSQL constraints to authentication, events, reservations and cancellation, then the React interface, CI and deployment. The [development history](docs/development-history.md) connects the original commit subjects to tests and records where multiple milestones share a commit.
+
 ## My AI Usage
 
-Codex implemented the React screens and wrote frontend specifications before implementing the interactions. The component tests use controlled HTTP responses. The browser test runs the built frontend, Express API and PostgreSQL together. The owner subsequently authorized continuous implementation and attributed commits. Commit 7569a8b already existed without a co-author trailer and contains AI-assisted backend work. Its history is preserved.
+I used ChatGPT outside Codex to understand the assessment, frame the master prompt, plan the architecture and development phases, troubleshoot deployment, and review Git and submission requirements. I used OpenAI Codex in VS Code to inspect the repository, propose the schema and concurrency strategy, implement the API and UI, write and run tests, and prepare documentation. I approved the architecture and later authorized continuous implementation.
 
-For the booking engine, Codex wrote failing reservation and cancellation specifications, implemented the transactions, and exercised them against independent database connections. The tests also force a booking insert failure and a seat restoration failure to check both rollback paths.
+Codex tested booking and cancellation using independent PostgreSQL connections and forced failures to verify rollback. Component tests used controlled HTTP responses. Playwright exercised the built application with Express and PostgreSQL. I reviewed these results against the business rules.
 
-Codex wrote and exercised the registration, login, permission, and operator-provisioning tests, then implemented the corresponding backend behavior. For event management, Codex ran the new HTTP specifications before adding the handlers. These suites exercise the API against a migrated PostgreSQL database and clean up their own fixtures.
+Commit `7569a8b` contains AI-assisted work and lacks the required co-author trailer. The [conversation inventory](prompts/README.md) identifies the available records and missing exports.
 
-For the database phase, Codex wrote and ran direct SQL specifications against an empty PostgreSQL database before creating the Prisma model and migration. The SQL migration includes the row checks that Prisma's model syntax cannot express.
+### My personal contributions
 
-The owner supplied the project brief, required genuine Red–Green–Refactor, and approved the Phase 0 architecture. OpenAI Codex in VS Code read the assessment, proposed the schema and concurrency strategy, and prepared the initial workspace tooling. Setup verification is separate from application tests. The owner selected the mandatory stack and changed the milestone approval workflow. Codex generated implementation and tests. The owner has not supplied a personal assessment of time saved or manual code changes.
+**Problem understanding and task framing**
+
+- Analyzed the assessment requirements, business rules, technical constraints, and expected deliverables.
+- Broke down the problem into manageable development phases with defined objectives and acceptance criteria.
+- Prepared structured implementation instructions covering architecture, functionality, testing, security, and deployment.
+- Prioritized mandatory requirements and identified important edge cases before implementation.
+
+**Implementation and engineering decisions**
+
+- Selected and evaluated the technology stack based on scalability, maintainability, type safety, and database consistency.
+- Prioritized modular architecture, separation of concerns, SOLID principles, and test-driven development.
+- Emphasized transactional booking and cancellation operations to prevent overbooking and inconsistent seat availability.
+- Guided AI-assisted implementation through structured tasks, incremental reviews, and requirement-based verification.
+- Evaluated optional features against the assessment scope to avoid unnecessary complexity.
+
+**Deployment decisions and troubleshooting**
+
+- Configured the frontend on Vercel and the backend and PostgreSQL database on Render.
+- Configured production environment variables, API connectivity, and CORS settings.
+- Investigated database connectivity failures using PowerShell, network connectivity checks, and deployment logs.
+- Adopted an alternative server-side administrator provisioning approach with AI assistance when direct database connectivity failed.
+- Reviewed production security settings and temporary provisioning configurations.
+
+**Manual testing and changes**
+
+- Manually accessed and tested the deployed application.
+- Verified administrator authentication and event management access.
+- Created a test event through the administrator interface.
+- Reviewed deployment logs to confirm successful database migrations, administrator provisioning, and backend startup.
+- Reviewed automated test results for authentication, event management, booking, cancellation, and inventory restoration.
+- Manually executed Git commands to inspect repository status, documentation changes, and whitespace validation.
+- Compared the completed application against the original assessment requirements.
+
+### How AI affected my workflow
+
+Throughout the project, I used AI to accelerate implementation and troubleshooting while actively participating in problem analysis, task framing, technical decisions, deployment, and quality verification. This approach helped me develop a deeper understanding of the complete software development lifecycle.
 
 ## Assessment evidence
 
@@ -131,11 +180,13 @@ The [verification report](docs/verification.md) maps requirements to source and 
 
 ## Delivery
 
+Follow the [step-by-step Render and Vercel deployment guide](docs/render-deployment.md) to connect the live frontend to the managed API and database.
+
 GitHub Actions runs installation, type checks, lint, formatting, builds, Vitest, Jest with PostgreSQL 18, and the Chromium journey on pushes and pull requests. Coverage reports are attached to successful runs.
 
-For Render, link the verified revision to the repository-root Blueprint. It provisions the API and PostgreSQL, links the internal database URI, and generates a signing secret. Set the exact HTTPS frontend origin in `CORS_ORIGIN`. API startup applies pending migrations before listening. Automatic updates use passing checks. [Render Blueprint reference](https://render.com/docs/blueprint-spec)
+For Render, link the verified revision to the repository-root Blueprint. It provisions the API and PostgreSQL, links the internal database URI, and generates a signing secret. The Blueprint sets `CORS_ORIGIN` to the live Vercel origin. API startup applies pending migrations before listening. Automatic updates use passing checks. [Render Blueprint reference](https://render.com/docs/blueprint-spec)
 
-For Vercel, import the repository root, select Node 22.x, and set `VITE_API_BASE_URL` to the HTTPS Render API URL including `/api`. The root Vercel configuration builds the frontend workspace and routes client navigation to the SPA. Use the production origin when configuring Render. Provision the admin with the documented operator command in an environment authorized to connect to the database. Verify registration, admin creation of a future event, search, booking, cancellation, seat restoration, and deep links on the two live origins before sharing deployment links. A live deployment has yet to be verified. [Vercel configuration reference](https://vercel.com/docs/project-configuration/vercel-json)
+For Vercel, import the repository root, select Node 22.x, and set `VITE_API_BASE_URL` to the HTTPS Render API URL including `/api`. The root Vercel configuration builds the frontend workspace and routes client navigation to the SPA. Use the production origin when configuring Render. Provision the admin with the documented operator command in an environment authorized to connect to the database. Verify registration, admin creation of a future event, search, booking, cancellation, seat restoration, and deep links on the two live origins before sharing deployment links. The [live frontend](https://incubyte-event-bookinglive.vercel.app/login) registered a customer against the [Render API](https://boxseat-api.onrender.com/api/events). The protected events endpoint requires a bearer token. See the [production verification record](docs/verification.md#production-verification). [Vercel configuration reference](https://vercel.com/docs/project-configuration/vercel-json)
 
 ### Automated frontend deployment
 

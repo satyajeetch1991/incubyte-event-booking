@@ -1,0 +1,345 @@
+# FINAL ASSESSMENT COMPLIANCE — TDD, GIT HISTORY AND AI CONVERSATION ARCHIVE
+
+Act as a Senior Software Craftsperson, TDD Practitioner, Git Expert, Technical Documentation Specialist, and Incubyte Assessment Compliance Reviewer.
+
+You already have access to the Boxseat project, original Incubyte assessment document, complete repository, previous development conversations, implementation history, deployment details, automated test results, and the recently generated submission audit.
+
+The application is functionally complete, all 11 mandatory API endpoints are implemented, and all 101 automated tests passed during the latest verification.
+
+Your current objective is to strengthen and complete the following three assessment areas:
+
+1. TDD process evidence.
+2. Git development history.
+3. AI conversation archive.
+
+Do not introduce unnecessary product features or redesign the application.
+
+## TASK 1 — TDD PROCESS EVIDENCE
+
+Perform a detailed analysis of the actual development history, previous conversations, test files, implementation files, and Git commits.
+
+Identify genuine evidence of:
+
+- Test-first development.
+- Red–Green–Refactor cycles.
+- Requirement-driven test design.
+- Incremental implementation.
+- Business-rule validation.
+- Edge-case identification.
+- Regression testing.
+- Integration testing.
+- Database consistency testing.
+- Concurrency testing.
+- Security testing.
+- Frontend and end-to-end testing.
+
+Review the existing test-first commit sequences:
+
+- Database specifications: fa03330 → 9850c65.
+- Registration specifications: ccebf0b → 6048b1c.
+- Login specifications: 91006a9 → cdc9668.
+- Administrator provisioning specifications: bc85175.
+
+Inspect the original development conversations to determine whether additional genuine test-first evidence exists for event management, booking, cancellation, and frontend functionality, even where tests and implementation were committed together.
+
+For each module, document:
+
+- Business requirement.
+- Acceptance criteria.
+- Initial test specification.
+- Test file and relevant test cases.
+- Implementation file.
+- Related Git commits.
+- Observed failing test evidence, if available.
+- Observed passing test evidence.
+- Refactoring evidence, if available.
+- Final verification result.
+- Evidence limitations.
+
+Create:
+
+`docs/tdd-evidence.md`
+
+Include detailed practical examples covering:
+
+1. User registration and duplicate email prevention.
+2. Authentication and authorization.
+3. Unique event code validation.
+4. Invalid ticket quantity rejection.
+5. Concurrent booking and overbooking prevention.
+6. Atomic booking transactions.
+7. Historical ticket price preservation.
+8. Unauthorized cancellation prevention.
+9. Repeated cancellation prevention.
+10. Atomic seat restoration.
+11. Frontend booking eligibility.
+12. End-to-end customer booking journey.
+
+Explain how these tests protect business requirements rather than merely increasing coverage.
+
+Include the latest verified results:
+
+- Backend: 90/90 tests.
+- Frontend: 10/10 tests.
+- End-to-end: 1/1 test.
+- Total: 101/101 tests.
+- Backend branch coverage: 93.33%.
+
+Verify these figures against the existing reports.
+
+Where historical evidence is incomplete, clearly distinguish between verified test-first development, conversation-supported evidence, and functionality that is tested but lacks separately recorded historical TDD stages.
+
+Do not fabricate failing test executions, refactoring stages, timestamps, or historical evidence.
+
+If meaningful testing gaps exist, propose a small genuine test-first improvement that I can personally implement and verify. Obtain my approval before changing application code.
+
+## TASK 2 — GIT DEVELOPMENT HISTORY
+
+Review the complete repository history across all branches and refs.
+
+Analyze:
+
+- Initial repository creation.
+- Development chronology.
+- Requirement decomposition.
+- Development milestones.
+- Test-first commits.
+- Feature implementation commits.
+- Refactoring commits.
+- Documentation commits.
+- CI/CD configuration.
+- Deployment commits.
+- Final verification activities.
+
+Create:
+
+`docs/development-history.md`
+
+Include a chronological development table with:
+
+- Actual commit hash.
+- Actual commit date.
+- Original commit message.
+- Development phase.
+- Purpose.
+- Files or modules affected.
+- Related assessment requirement.
+- Testing evidence.
+- Relevant development conversation evidence, where available.
+
+Explain the progression from initial project planning to production deployment.
+
+Document the actual development workflow, including:
+
+- Understanding the assessment problem statement.
+- Analyzing functional and non-functional requirements.
+- Framing implementation tasks.
+- Identifying acceptance criteria.
+- Breaking the project into manageable development phases.
+- Establishing architectural and testing requirements.
+- Guiding incremental AI-assisted implementation.
+- Reviewing implementation progress.
+- Validating functionality against assessment requirements.
+- Troubleshooting deployment.
+- Reviewing Git changes and documentation.
+- Performing final compliance verification.
+
+Clearly distinguish the candidate's personal contributions from AI-assisted activities.
+
+Where later commits combine multiple implementation activities, explain their actual contents and limitations using repository evidence.
+
+Do not claim that combined commits demonstrate separate historical Red–Green–Refactor stages unless independent evidence supports that conclusion.
+
+Do not rewrite Git history, backdate commits, manufacture commits, modify historical authorship, or remove branches to improve apparent compliance.
+
+Preserve the existing repository history.
+
+## TASK 3 — COMPLETE AI CONVERSATION ARCHIVE
+
+Review the official assessment requirements concerning AI conversation records.
+
+The existing archive currently contains:
+
+- prompts/README.md
+- prompts/assessment-dialogue.jsonl
+- 46 archived dialogue records
+
+The previous audit identified that the archive does not include the complete development, deployment, verification, and final compliance conversations.
+
+Inspect all available user-facing conversation records associated with this project.
+
+Identify:
+
+- Original requirement analysis.
+- Master development prompt.
+- Architecture planning.
+- Development phase instructions.
+- Test-driven development discussions.
+- Implementation conversations.
+- Debugging conversations.
+- Deployment troubleshooting.
+- Administrator provisioning.
+- Production verification.
+- Security review.
+- Documentation review.
+- Final compliance audit.
+- Current conversation.
+
+Identify all relevant Codex sessions available to you.
+
+Preserve complete original conversation exports or permitted share links, according to the assessment instructions.
+
+Where a supported original export is unavailable, determine whether the assessment permits a complete verbatim copy of the user-facing conversation and follow that requirement.
+
+Do not summarize, paraphrase, reconstruct, shorten, or convert conversations as a substitute for the required original evidence.
+
+Do not include private system instructions, hidden reasoning, or internal runtime logs.
+
+Redact credentials, tokens, database connection strings, passwords, personal information, and local paths only where permitted by the assessment.
+
+I also used ChatGPT outside Codex for:
+
+- Understanding assessment requirements.
+- Task framing and master prompt preparation.
+- Development planning.
+- Architecture discussions.
+- Deployment guidance.
+- Troubleshooting.
+- Git and submission guidance.
+- Final assessment compliance review.
+
+You may not have access to those external ChatGPT conversations. Do not invent or reconstruct them.
+
+Provide me with precise instructions for supplying their original exports or permitted share links.
+
+Update:
+
+`prompts/README.md`
+
+Include:
+
+- AI tools used.
+- Conversation inventory.
+- Original archive filenames or permitted links.
+- Purpose of each conversation.
+- Available date range.
+- Export method.
+- Archive completeness status.
+- Permitted redactions.
+- Missing conversations requiring owner action.
+
+Organize the archive logically while preserving the original conversation contents and formats.
+
+Do not mark the archive complete until every relevant conversation, including the final development exchange, has been accounted for.
+
+## TASK 4 — README INTEGRATION
+
+Update README.md with concise, professional sections covering:
+
+### Development Methodology
+
+Explain the actual development methodology, including problem understanding, requirement analysis, task framing, incremental development, test-driven practices, verification, and deployment.
+
+### Test-Driven Development
+
+Provide an accurate overview of the project's TDD approach and link to:
+
+`docs/tdd-evidence.md`
+
+Include genuine examples and verified test results.
+
+### Development History
+
+Explain the incremental development milestones and link to:
+
+`docs/development-history.md`
+
+### My AI Usage
+
+Explain how AI assisted implementation while the candidate participated in:
+
+- Understanding the problem statement.
+- Requirement analysis.
+- Task framing and decomposition.
+- Development planning.
+- Defining implementation objectives.
+- Identifying business rules and edge cases.
+- Evaluating technical approaches.
+- Guiding implementation priorities.
+- Reviewing verification results.
+- Configuring deployment infrastructure.
+- Troubleshooting production issues.
+- Manually verifying administrator access and application functionality.
+- Reviewing assessment compliance.
+
+Use only supported personal contributions and ask me to confirm any uncertain claims.
+
+Maintain a professional, natural, first-person tone.
+
+Avoid exaggerated claims about independent implementation or manual testing.
+
+Link to the original AI conversation archive under prompts/.
+
+## TASK 5 — UPDATE FINAL SUBMISSION AUDIT
+
+Update:
+
+`docs/submission-audit.md`
+
+Reevaluate the following areas using newly collected evidence:
+
+- TDD process evidence.
+- Git development history.
+- AI conversation archive.
+- Development methodology documentation.
+- Personal engineering contributions.
+- README completeness.
+
+For each area, provide:
+
+- Previous status.
+- Newly identified evidence.
+- Changes made.
+- Remaining limitations.
+- Updated status.
+- Remaining owner actions.
+
+Do not automatically change PARTIAL or FAIL to PASS merely because new documentation was created.
+
+A PASS must be supported by actual assessment compliance.
+
+Leave unrelated historical audit findings unchanged during this task.
+
+## STRICT WORKING RULES
+
+- Preserve existing application functionality.
+- Do not add unnecessary features.
+- Do not fabricate historical evidence.
+- Do not rewrite Git history.
+- Do not manufacture TDD cycles.
+- Do not misrepresent AI-generated work as independent human implementation.
+- Do not expose credentials.
+- Do not access or modify the production database.
+- Do not delete existing conversation records.
+- Do not commit, push, redeploy, or generate the final bundle without my approval.
+- Use the original assessment document as the authoritative source.
+- Keep documentation concise, professional, technically accurate, and evaluator-friendly.
+
+## FINAL DELIVERABLE
+
+After completing the permitted work, provide:
+
+1. Executive summary.
+2. TDD evidence discovered.
+3. Git development history findings.
+4. AI conversation archive inventory.
+5. Files created and modified.
+6. Before-and-after compliance comparison.
+7. Remaining evidence gaps.
+8. Exact actions required from me.
+9. Recommended next steps.
+10. Updated GO/NO-GO submission recommendation.
+
+First inspect the available evidence, then complete the documentation and archive work that can be performed safely.
+
+Begin now.
